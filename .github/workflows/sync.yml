@@ -1,0 +1,24 @@
+name: 同步原项目
+
+on:
+  schedule:
+    - cron: '0 20 * * *'   # 每天北京时间凌晨 4 点
+  workflow_dispatch:        # 允许手动点按钮运行
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 从原项目拉取更新
+        run: gh repo sync ${{ github.repository }} -b main
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: 重新部署 Pages
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || true
+        env:
+          GH_TOKEN: ${{ github.token }}
